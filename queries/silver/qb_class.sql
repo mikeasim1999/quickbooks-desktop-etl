@@ -1,0 +1,25 @@
+WITH source AS (
+    SELECT
+        sc.ListID AS class_id
+        ,sc.Name AS class_name
+        ,sc.FullName AS full_class_name
+        ,CAST(sc.IsActive AS BOOLEAN) AS is_active
+        ,CAST(sc.Sublevel AS INT) AS sublevel
+        ,NULLIF(sc.EditSequence, '') AS edit_sequence
+        ,CAST(sc.TimeCreated AS TIMESTAMP) AS created_datetime
+        ,CAST(sc.TimeModified AS TIMESTAMP) AS last_modified_datetime
+        ,NOW() AS load_datetime
+    FROM {CATALOG}.{SOURCE_SCHEMA}.qb_class AS sc
+
+    UNION ALL
+
+    SELECT
+        '0', 'Unassigned', 'Unassigned',
+        TRUE, 0, NULL, NULL, NULL, NULL
+)
+SELECT src.*
+FROM source AS src
+-- << INCREMENTAL >> --
+WHERE
+  src.last_modified_datetime >= '{WATERMARK_DATE}'
+  
